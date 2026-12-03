@@ -183,5 +183,14 @@ export const manifest: MigrationManifest = {
       description:
         "Connection pointer on the inbound-delivery inbox (nullable connection_id + partial index) — lets the per-connection delivery log scope precisely; attributed by the IG2 cron drain",
     },
+    {
+      id: "200_booking_classes",
+      context: "booking",
+      path: "200_booking_classes/up.sql",
+      checksum:
+        "b816d4d23bd6e28108a3c0e867a6fce89b6d355a75ac5865021cb73e7636354c",
+      description:
+        "Booking persistence foundation — class schedule table with demo data seeding",
+    },
   ],
 };
