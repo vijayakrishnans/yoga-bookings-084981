@@ -1,6 +1,10 @@
 import type { Env } from "./env.js";
 import { handleClasses } from "./handlers/classes.js";
 import { handleHtmlPage } from "./handlers/html.js";
+import { handleReserve } from "./handlers/reserve.js";
+
+// Matches /v1/classes/{classId}/reserve
+const RESERVE_RE = /^\/v1\/classes\/([a-z0-9_]+)\/reserve$/;
 
 export async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
@@ -9,6 +13,22 @@ export async function route(request: Request, env: Env): Promise<Response> {
     // JSON API — class listing
     if (url.pathname === "/v1/classes" && request.method === "GET") {
       return handleClasses(env);
+    }
+
+    // JSON API — reserve a spot
+    const reserveMatch = url.pathname.match(RESERVE_RE);
+    if (reserveMatch && request.method === "POST") {
+      const classId = reserveMatch[1]!;
+      let body: unknown;
+      try {
+        body = await request.json();
+      } catch {
+        return Response.json(
+          { error: "validation_error", message: "Invalid JSON body" },
+          { status: 400 },
+        );
+      }
+      return handleReserve(env, classId, body);
     }
 
     // HTML page — class listing for visitors

@@ -192,5 +192,14 @@ export const manifest: MigrationManifest = {
       description:
         "Booking persistence foundation — class schedule table with demo data seeding",
     },
+    {
+      id: "210_booking_reservations",
+      context: "booking",
+      path: "210_booking_reservations/up.sql",
+      checksum:
+        "518e6340dde12f85b88819ec3f197078949a9f8ff2f32b3984a20e79aa40d1a1",
+      description:
+        "Booking reservations — confirmed spot bookings against classes",
+    },
   ],
 };

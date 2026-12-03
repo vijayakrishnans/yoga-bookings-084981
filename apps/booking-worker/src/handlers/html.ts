@@ -154,6 +154,31 @@ export async function handleHtmlPage(env: Env): Promise<Response> {
     width: 100%;
     padding: 0.25rem;
   }
+  #booking-message {
+    display: none;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+  }
+  #booking-message.success {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+    border-left: 4px solid #166534;
+  }
+  #booking-message.error {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+    border-left: 4px solid #991b1b;
+  }
+  #booking-message.info {
+    display: block;
+    background: #e0e7ff;
+    color: #334155;
+    border-left: 4px solid #667eea;
+  }
 </style>
 </head>
 <body>
@@ -162,7 +187,7 @@ export async function handleHtmlPage(env: Env): Promise<Response> {
   <p>Browse our weekly schedule and book your spot</p>
 </header>
 <main>
-${Array.from(days.entries()).map(([dayNum, classes]) => `
+<div id="booking-message"></div>${Array.from(days.entries()).map(([dayNum, classes]) => `
   <div class="day-group">
     <h2>${DAY_NAMES[dayNum] ?? `Day ${dayNum}`}</h2>
     ${classes.map(cls => `
@@ -188,15 +213,25 @@ ${Array.from(days.entries()).map(([dayNum, classes]) => `
 `).join('\n')}
 </main>
 <script>
+function showMessage(text, type) {
+  var el = document.getElementById('booking-message');
+  el.textContent = text;
+  el.className = type;
+}
 function toggleForm(id) {
   var form = document.getElementById('form-' + id);
   form.classList.toggle('open');
+  showMessage('', '');
 }
 function bookClass(classId) {
   var form = document.getElementById('form-' + classId);
   var name = form.querySelector('input[name="name"]').value;
   var email = form.querySelector('input[name="email"]').value;
-  if (!name || !email) { alert('Please fill in your name and email.'); return; }
+  if (!name || !email) { showMessage('Please fill in your name and email.', 'error'); return; }
+  var btn = form.querySelector('button');
+  btn.disabled = true;
+  btn.textContent = 'Booking…';
+  showMessage('Submitting your booking…', 'info');
   fetch('/v1/classes/' + classId + '/reserve', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -205,16 +240,22 @@ function bookClass(classId) {
   .then(function(r) { return r.json(); })
   .then(function(data) {
     if (data.confirmed) {
-      alert('Booking confirmed! Your reservation ID: ' + data.reservationId);
-      window.location.reload();
+      showMessage('Booking confirmed! Your reservation ID: ' + data.reservationId, 'success');
+      setTimeout(function() { window.location.reload(); }, 2000);
     } else if (data.waitlisted) {
-      alert('Class is full. You\'ve been added to the waitlist at position ' + data.position + '.');
-      window.location.reload();
+      showMessage('Class is full. You\'ve been added to the waitlist at position ' + data.position + '.', 'info');
+      setTimeout(function() { window.location.reload(); }, 2000);
     } else {
-      alert('Booking failed: ' + (data.message || 'Unknown error'));
+      showMessage('Booking failed: ' + (data.message || 'Unknown error'), 'error');
+      btn.disabled = false;
+      btn.textContent = 'Book Now';
     }
   })
-  .catch(function() { alert('Could not complete booking. Please try again.'); });
+  .catch(function() {
+    showMessage('Could not complete booking. Please try again.', 'error');
+    btn.disabled = false;
+    btn.textContent = 'Book Now';
+  });
 }
 </script>
 </body>
