@@ -11,7 +11,8 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 
 ## Departures from the design
 
-None yet.
+- **`{ data, meta }` envelope**: The design specifies the baseline `{ data, meta }` response envelope, but `GET /v1/classes` returns `{ data: [...] }` without `meta`. A `meta` object (for pagination metadata or response counts) will be added when needed — the booking API is unbounded-collection-free at this scale.
+- **`waitlist_count` per class**: The `GET /v1/classes` response spec in `design.md` includes `waitlist_count`, but the waitlist table (`booking_waitlist`) doesn't exist yet. This field will be added in APP-4 when the waitlist is implemented. The available-spot count still works correctly (capacity - COUNT(reservations)).
 
 ### APP-2 notes
 
