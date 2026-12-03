@@ -1,0 +1,19 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: APP-4
+  title: "Waitlist when full"
+spec:
+  goal: "When a class has no spots left, a visitor can join a waitlist and see how many people are on it."
+  affects:
+    - "apps/booking-worker/**"
+    - "packages/db/src/migrations/**"
+    - "packages/db/src/manifest.ts"
+    - "packages/contracts/**"
+  doneWhen:
+    - "A new D1 migration creates booking_waitlist"
+    - "POST /v1/classes/{classId}/reserve with a full class returns { confirmed: false, waitlisted: true, position } and inserts a waitlist row"
+    - "A class with zero spots shows 'Join waitlist' instead of 'Book'"
+    - "The page shows how many people are on the waitlist"
+    - "GET /v1/classes includes waitlist_count per class"
+  gates: []
