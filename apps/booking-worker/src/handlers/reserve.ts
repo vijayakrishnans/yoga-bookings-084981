@@ -73,11 +73,34 @@ export async function handleReserve(
   const availableSpots = classResult.capacity - reservationCount;
 
   if (availableSpots <= 0) {
-    // APP-4 will extend this branch to insert a waitlist entry
-    return Response.json(
-      { error: "class_full", message: "This class is full" },
-      { status: 409 },
-    );
+    // Class is full — add to waitlist instead
+
+    // Determine the next position
+    const waitlistCountResult = await env.PLATFORM_DB.prepare(
+      "SELECT COUNT(*) AS cnt FROM booking_waitlist WHERE class_id = ?",
+    ).bind(classId).first<{ cnt: number }>();
+
+    const nextPosition = (waitlistCountResult?.cnt ?? 0) + 1;
+    const waitlistId = `bw_${crypto.randomUUID()}`;
+
+    const insertResult = await env.PLATFORM_DB.prepare(
+      "INSERT INTO booking_waitlist (id, class_id, name, email, position) VALUES (?, ?, ?, ?, ?)",
+    ).bind(waitlistId, classId, name.trim(), email.trim(), nextPosition).run();
+
+    if (!insertResult.success) {
+      return Response.json(
+        { error: "internal_error", message: "Failed to join waitlist" },
+        { status: 500 },
+      );
+    }
+
+    return Response.json({
+      confirmed: false,
+      waitlisted: true,
+      position: nextPosition,
+    }, {
+      headers: { "content-type": "application/json" },
+    });
   }
 
   // --- Create reservation ---
