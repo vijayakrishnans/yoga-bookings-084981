@@ -98,6 +98,10 @@
         {
           "binding": "INTEGRATIONS_WORKER",
           "service": "yoga-bookings-084981-integrations-worker-stage"
+        },
+        {
+          "binding": "BOOKING_WORKER",
+          "service": "yoga-bookings-084981-booking-worker-stage"
         }
       ],
       "durable_objects": {
@@ -168,6 +172,10 @@
         {
           "binding": "INTEGRATIONS_WORKER",
           "service": "yoga-bookings-084981-integrations-worker-prod"
+        },
+        {
+          "binding": "BOOKING_WORKER",
+          "service": "yoga-bookings-084981-booking-worker-prod"
         }
       ],
       "durable_objects": {
