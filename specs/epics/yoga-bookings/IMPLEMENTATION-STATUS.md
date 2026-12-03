@@ -5,7 +5,7 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 | Milestone | State | PR |
 |---|---|---|
 | APP-1 — The plan, written down | ✅ Done | #3 |
-| APP-2 — Classes by day | ✅ Done | <!-- APP-2 PR NUMBER --> |
+| APP-2 — Classes by day | ✅ Done | #4 |
 | APP-3 — Book a spot | Not started | |
 | APP-4 — Waitlist when full | Not started | |
 
