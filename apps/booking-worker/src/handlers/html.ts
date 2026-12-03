@@ -7,6 +7,7 @@ interface ClassRow {
   time: string;
   capacity: number;
   available_spots: number;
+  waitlist_count: number;
   created_at: string;
 }
 
@@ -28,6 +29,7 @@ export async function handleHtmlPage(env: Env): Promise<Response> {
       bc.time,
       bc.capacity,
       bc.capacity - COALESCE(br.reservation_count, 0) AS available_spots,
+      COALESCE(bw.waitlist_count, 0) AS waitlist_count,
       bc.created_at
     FROM booking_classes bc
     LEFT JOIN (
@@ -35,6 +37,11 @@ export async function handleHtmlPage(env: Env): Promise<Response> {
       FROM booking_reservations
       GROUP BY class_id
     ) br ON br.class_id = bc.id
+    LEFT JOIN (
+      SELECT class_id, COUNT(*) AS waitlist_count
+      FROM booking_waitlist
+      GROUP BY class_id
+    ) bw ON bw.class_id = bc.id
     ORDER BY bc.day_of_week, bc.time
   `).all<ClassRow>();
 
@@ -111,6 +118,7 @@ export async function handleHtmlPage(env: Env): Promise<Response> {
   }
   .spots.available { background: #dcfce7; color: #166534; }
   .spots.full { background: #fee2e2; color: #991b1b; }
+  .spots.waitlist { background: #e0e7ff; color: #3730a3; margin-left: 0.25rem; }
   .booking-form {
     display: none;
     background: #f1f5f9;
@@ -195,8 +203,11 @@ export async function handleHtmlPage(env: Env): Promise<Response> {
       <div class="name">${escHtml(cls.name)}</div>
       <div class="meta">
         <span>${escHtml(cls.time)}</span>
-        <span class="spots ${cls.available_spots > 0 ? 'available' : 'full'}">
-          ${cls.available_spots > 0 ? `${cls.available_spots} / ${cls.capacity} spots` : 'Full'}
+        <span>
+          <span class="spots ${cls.available_spots > 0 ? 'available' : 'full'}">
+            ${cls.available_spots > 0 ? `${cls.available_spots} / ${cls.capacity} spots` : 'Full'}
+          </span>
+          ${cls.waitlist_count > 0 ? `<span class="spots waitlist">${cls.waitlist_count} on waitlist</span>` : ''}
         </span>
       </div>
     </div>
@@ -205,7 +216,7 @@ export async function handleHtmlPage(env: Env): Promise<Response> {
       <input type="text" id="name-${cls.id}" name="name" placeholder="Enter your name" required>
       <label for="email-${cls.id}">Email</label>
       <input type="email" id="email-${cls.id}" name="email" placeholder="you@example.com" required>
-      <button onclick="bookClass('${cls.id}')">Book Now</button>
+      <button onclick="bookClass('${cls.id}')">${cls.available_spots > 0 ? 'Book Now' : 'Join waitlist'}</button>
       <button class="cancel" onclick="toggleForm('${cls.id}')">Cancel</button>
     </div>
     `).join('\n    ')}

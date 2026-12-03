@@ -201,5 +201,14 @@ export const manifest: MigrationManifest = {
       description:
         "Booking reservations — confirmed spot bookings against classes",
     },
+    {
+      id: "220_booking_waitlist",
+      context: "booking",
+      path: "220_booking_waitlist/up.sql",
+      checksum:
+        "6aa52771c8553cb00323ae0e9ec6989d294b49f91a2a9fef09b931f79321a1c7",
+      description:
+        "Booking waitlist — queue of visitors waiting for a spot to open",
+    },
   ],
 };

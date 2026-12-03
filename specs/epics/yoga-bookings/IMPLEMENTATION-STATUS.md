@@ -7,12 +7,17 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 | APP-1 — The plan, written down | ✅ Done | #3 |
 | APP-2 — Classes by day | ✅ Done | #4 |
 | APP-3 — Book a spot | ✅ Done | #5 |
-| APP-4 — Waitlist when full | Not started | |
+| APP-4 — Waitlist when full | ✅ Done | #6 |
 
 ## Departures from the design
 
 - **`{ data, meta }` envelope**: The design specifies the baseline `{ data, meta }` response envelope, but `GET /v1/classes` returns `{ data: [...] }` without `meta`. A `meta` object (for pagination metadata or response counts) will be added when needed — the booking API is unbounded-collection-free at this scale.
-- **`waitlist_count` per class**: The `GET /v1/classes` response spec in `design.md` includes `waitlist_count`, but the waitlist table (`booking_waitlist`) doesn't exist yet. This field will be added in APP-4 when the waitlist is implemented. The available-spot count still works correctly (capacity - COUNT(reservations)).
+
+### APP-4 notes
+
+- The waitlist branch replaces the APP-3 placeholder that returned 409 with a proper waitlist insert and a `{ confirmed: false, waitlisted: true, position }` response, matching the design spec.
+- The HTML page already had a JS branch for `data.waitlisted` from APP-3's forward-looking work. The button text is now server-rendered: "Join waitlist" when `available_spots = 0`, "Book Now" otherwise.
+- The waitlist count badge appears next to the spots badge when a class has waitlist entries.
 
 ### APP-3 notes
 
