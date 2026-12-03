@@ -1,0 +1,20 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: APP-3
+  title: "Book a spot"
+spec:
+  goal: "Submitting the booking form reserves a spot and confirms it, reducing the available count."
+  affects:
+    - "apps/booking-worker/**"
+    - "packages/db/src/migrations/**"
+    - "packages/db/src/manifest.ts"
+    - "packages/contracts/**"
+  doneWhen:
+    - "A new D1 migration creates booking_reservations"
+    - "POST /v1/classes/{classId}/reserve with valid body returns { confirmed: true, reservationId } and inserts a row"
+    - "The class's available spots count drops by one (visible on the class listing page)"
+    - "The visitor sees a confirmation message on the page after booking"
+    - "Invalid input returns 400"
+    - "Unknown classId returns 404"
+  gates: []

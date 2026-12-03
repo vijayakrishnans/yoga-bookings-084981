@@ -1,0 +1,15 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: APP-1
+  title: "The plan, written down"
+spec:
+  goal: "The approved plan is written down as its design: the epic doc set under specs/epics/yoga-bookings/ and a contract per task under tasks/."
+  affects:
+    - "specs/epics/yoga-bookings/**"
+    - "tasks/**"
+  doneWhen:
+    - "specs/epics/yoga-bookings/ has README.md, design.md, implementation-plan.md, risks-and-open-questions.md and IMPLEMENTATION-STATUS.md"
+    - "tasks/ has a TaskContract.yaml for APP-1, APP-2, APP-3, APP-4"
+    - "Each of the five docs is attached to the epic with orun spec push"
+  gates: []

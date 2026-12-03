@@ -1,0 +1,21 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: APP-2
+  title: "Classes by day"
+spec:
+  goal: "A visitor sees a page listing yoga classes grouped by day, each with its time, capacity and a button to book."
+  affects:
+    - "apps/booking-worker/**"
+    - "packages/db/src/migrations/**"
+    - "packages/db/src/manifest.ts"
+    - "packages/contracts/**"
+    - "apps/api-edge/**"
+  doneWhen:
+    - "GET /v1/classes returns classes grouped by day, each with name, time, capacity and available spots"
+    - "A new D1 migration creates booking_classes and seeds demo classes"
+    - "A visitor browsing /classes sees a page listing classes grouped by day"
+    - "Each class shows its name, time, and remaining spots"
+    - "Clicking a class opens a booking form with name and email fields"
+    - "orun validate --intent intent.yaml passes"
+  gates: []
